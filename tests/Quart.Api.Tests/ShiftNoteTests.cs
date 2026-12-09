@@ -110,6 +110,37 @@ public sealed class ShiftNoteTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Once_published_managers_read_the_notes_of_the_people_on_a_shift_and_coworkers_do_not()
+    {
+        await using var app = await TestApp.StartAsync(postgres);
+        var team = await Team.CreateAsync(app);
+        await team.OpenPeriodAsync();
+        var (lea, marc) = (team.Staff[0], team.Staff[1]);
+        var (a, b, _) = await ThreeShiftsAsync(team, lea);
+        await lea.PostAsync($"{team.Period}/availability/me/send", new
+        {
+            shiftIds = new[] { a, b },
+            desiredWeeklyHours = 20,
+            shiftNotes = new[] { new { shiftId = a, note = "Until 21:00 only" } },
+        });
+
+        var owner = team.Owner;
+        await owner.PostAsync($"{team.Period}/draft/start");
+        await owner.PostAsync($"{team.Period}/draft/assignments", new { shiftId = a, membershipId = lea.MembershipId });
+        await owner.PostAsync($"{team.Period}/draft/publish", new { confirmed = true });
+
+        // The manager sees Lea's note beside her on that shift (Hoang, 2026-12-09).
+        Assert.Equal("Until 21:00 only", PersonNoteOf(await team.ScheduleAsync(owner), a, lea));
+        // Coworkers never do (FR-103a), not even Lea's own note through the team view.
+        Assert.Null(PersonNoteOf(await team.ScheduleAsync(marc), a, lea));
+        Assert.Null(PersonNoteOf(await team.ScheduleAsync(lea), a, lea));
+    }
+
+    private static string? PersonNoteOf(JsonNode schedule, string shiftId, TestUser person) =>
+        schedule["shifts"]!.AsArray().Single(x => x!["id"]!.GetValue<string>() == shiftId)!["people"]!.AsArray()
+            .Single(x => x!["membershipId"]!.GetValue<string>() == person.MembershipId.ToString())!["shiftNote"]?.GetValue<string>();
+
+    [Fact]
     public async Task A_manager_note_goes_live_with_publish_and_update_and_tells_the_people_on_that_shift()
     {
         await using var app = await TestApp.StartAsync(postgres);

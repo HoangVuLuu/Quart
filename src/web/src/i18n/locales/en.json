@@ -756,7 +756,7 @@
       "back": "Go back"
     },
     "editor": {
-      "hasNotes": "Someone left a note on this shift",
+      "hasNote": "{{name}} left a note on this shift",
       "weekNotes": "Week notes",
       "onShift": "On this shift",
       "nobody": "Nobody yet.",

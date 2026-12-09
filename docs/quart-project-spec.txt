@@ -508,11 +508,14 @@ FR-103a An employee may add a short note to one shift they can work (e.g.
         the shift is unchosen. "Same as last period" and "Copy week 1" do not
         copy notes. Admins who may read notes (FR-103) see it on that
         person's availability (FR-104a) and, on Building Schedule, only on
-        its own shift: a mark on the shift's card when someone who can work
-        it left one, and the note beside that person in the shift panel. The
-        week notes (FR-103) move to a closed "Week notes" section at the
-        bottom of the panel, for the people listed there. Coworkers never
-        see shift notes. They are personal information like FR-103 notes
+        its own shift: a mark beside the name of someone on the shift who
+        left one (never for people who are not on it, and never a row of its
+        own, so the card keeps its height), and the note beside that person
+        in the shift panel. The week notes (FR-103) sit in a closed "Week
+        notes" section right under "On this shift", for the people listed
+        in the panel. Once published, they also see the mark beside that
+        person on Whole team, and tapping the shift shows the note under it
+        (2026-12-09). Coworkers never see shift notes, not even there. They are personal information like FR-103 notes
         (12.4, class B), follow the same retention, and are rendered as text.
         When a shift's answers reset because its times changed (FR-069), its
         notes go with them (2026-11-23).
@@ -2291,6 +2294,13 @@ Q-14  Does the derived dark palette (19.3) hold up on a real phone, and does
             weekly shortfall of 2026-11-25 is replaced by an equal count per
             week. "Equal" and "reached" are per week, counted in shifts.
             (BR-012, BR-015, 7.4, 7.7)
+2026-12-09  Hoang: on Building and Editing Schedule, the note mark shows
+            only when someone on the shift left a note on it, beside their
+            name, so the card keeps its height. The week notes move right under
+            "On this shift" in the shift panel. Once published, managers also
+            see a person's own note on their shift on Whole team (a mark beside
+            the name, tap the shift to read it); coworkers still never do.
+            Week notes never show a mark on a card.  (FR-103a)
 --------------------------------------------------------------------------------
 18. PROTOTYPE NOTES
 --------------------------------------------------------------------------------

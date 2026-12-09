@@ -1937,6 +1937,7 @@ export interface components {
       isMe: boolean;
       /** @default false */
       startsEarly: boolean;
+      shiftNote?: null | string;
     };
     ScheduleShift: {
       /** Format: uuid */

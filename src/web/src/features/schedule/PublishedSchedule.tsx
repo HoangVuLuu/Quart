@@ -10,6 +10,7 @@ import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Cup } from '../../ui/Cup';
 import { cx } from '../../ui/cx';
 import { EmptyState } from '../../ui/EmptyState';
+import { Icon } from '../../ui/Icon';
 import { Sheet } from '../../ui/Sheet';
 import { Skeleton } from '../../ui/Skeleton';
 import { PersonName } from './PersonName';
@@ -206,10 +207,12 @@ function WholeTeam({ schedule }: { schedule: ScheduleView }) {
                 >
                   {formatDayShort(day.date, i18n.language)}
                 </p>
-                {/* FR-145: a shift with a note has the mark; tapping it opens the note, tapping again closes it. */}
+                {/* FR-145: a shift with a note has the mark; tapping it opens the note, tapping again closes it. Managers also
+                    see workers' own notes on their shift this way (FR-103a, 2026-12-09). */}
                 <ul className="min-w-0 flex-1">
                   {day.shifts.map((shift) => {
                     const open = reading.has(shift.id);
+                    const noted = shift.people.filter((person) => person.shiftNote);
                     const header = (
                       <>
                         <span className="flex items-center gap-1.5 text-xs font-bold tracking-[0.06em] text-muted uppercase">
@@ -221,7 +224,7 @@ function WholeTeam({ schedule }: { schedule: ScheduleView }) {
                             <span
                               key={person.membershipId}
                               className={cx(
-                                'rounded-pill px-2.5 py-0.5 text-sm font-bold',
+                                'inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 text-sm font-bold',
                                 // Starts earlier (2026-11-25): red on light red, readable whoever it is.
                                 person.startsEarly
                                   ? 'bg-danger-soft text-danger'
@@ -233,6 +236,13 @@ function WholeTeam({ schedule }: { schedule: ScheduleView }) {
                               {person.isMe ? t('schedule.you') : (person.name ?? t('team.former'))}
                               {person.startsEarly && (
                                 <span className="sr-only"> ({t('schedule.startsEarly')})</span>
+                              )}
+                              {/* FR-103a: their own note on this shift, sent to managers only (Hoang, 2026-12-09). */}
+                              {person.shiftNote && (
+                                <NoteMark
+                                  small
+                                  label={t('draft.editor.hasNote', { name: person.name ?? t('team.former') })}
+                                />
                               )}
                             </span>
                           ))}
@@ -246,7 +256,7 @@ function WholeTeam({ schedule }: { schedule: ScheduleView }) {
                     );
                     return (
                       <li key={shift.id} className="mb-2 last:mb-0">
-                        {shift.note ? (
+                        {shift.note || noted.length > 0 ? (
                           <button
                             type="button"
                             aria-expanded={open}
@@ -259,6 +269,18 @@ function WholeTeam({ schedule }: { schedule: ScheduleView }) {
                           <div>{header}</div>
                         )}
                         {open && <ManagerNote note={shift.note} compact />}
+                        {open &&
+                          noted.map((person) => (
+                            <p
+                              key={person.membershipId}
+                              className="mt-1 flex items-start gap-1.5 rounded-field bg-warning-soft px-3 py-1.5 text-xs font-bold text-warning"
+                            >
+                              <Icon name="note" className="size-4 shrink-0" />
+                              <span className="min-w-0 break-words">
+                                {person.name ?? t('team.former')}: {person.shiftNote}
+                              </span>
+                            </p>
+                          ))}
                       </li>
                     );
                   })}

@@ -6567,6 +6567,12 @@
           "startsEarly": {
             "type": "boolean",
             "default": false
+          },
+          "shiftNote": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

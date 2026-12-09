@@ -28,7 +28,7 @@ import {
   type DraftView,
 } from '../scheduling/data';
 import { flavourOf, useShiftName } from '../scheduling/ShiftName';
-import { ManagerNoteEditor } from './manager-note';
+import { ManagerNoteEditor, NoteMark } from './manager-note';
 import { Pill } from './Pill';
 
 /** "Reuse a past schedule" (FR-124, M5-08): a sheet of past published periods; picking one fills the draft. */
@@ -324,6 +324,8 @@ function DayRow({
           );
           // Extra people are the manager's choice (FR-142): full or more is fine, short is not.
           const full = shift.people.length >= shift.headcount;
+          // FR-103a: who on the shift left a note on it (Hoang, 2026-12-09).
+          const notedBy = new Set(shift.notes.map((item) => item.membershipId));
           return (
             <li key={shift.id}>
               <button
@@ -372,6 +374,11 @@ function DayRow({
                           <span className="sr-only"> ({t('schedule.startsEarly')})</span>
                         )}
                       </span>
+                      {/* FR-103a: this person left a note on this shift. Beside their name, so the card keeps its
+                          height and only people on the shift count (Hoang, 2026-12-09). */}
+                      {notedBy.has(assignment.membershipId) && (
+                        <NoteMark small label={t('draft.editor.hasNote', { name: person?.name ?? '' })} />
+                      )}
                       {assignment.locked && (
                         <span className="text-[10px] tracking-[0.06em] text-muted uppercase">
                           {t('scheduling.grid.kept')}
@@ -393,24 +400,14 @@ function DayRow({
                     <span className="line-clamp-2 min-w-0 break-words">{shift.managerNote}</span>
                   </span>
                 )}
-                {/* The missing levels sit at the bottom left and the note mark at the bottom right, on one row,
-                    so cards with and without a note line up (Hoang, 2026-11-25). */}
-                {(missing.length > 0 || shift.notes.length > 0) && (
-                  <span className="mt-auto flex items-end gap-1 pt-1">
-                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                      {missing.map((issue) => (
-                        <StatusChip key={issue.parameters.level} tone="danger">
-                          {t('scheduling.grid.missingLevel', { level: issue.parameters.level })}
-                        </StatusChip>
-                      ))}
-                    </span>
-                    {/* FR-103a: someone who can work it left a note on this shift (Hoang: a dot on the card). */}
-                    {shift.notes.length > 0 && (
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-note text-on-note">
-                        <Icon name="note" className="size-3.5" />
-                        <span className="sr-only">{t('draft.editor.hasNotes')}</span>
-                      </span>
-                    )}
+                {/* The missing levels sit at the bottom left (Hoang, 2026-11-25). */}
+                {missing.length > 0 && (
+                  <span className="mt-auto flex flex-col items-start gap-1 pt-1">
+                    {missing.map((issue) => (
+                      <StatusChip key={issue.parameters.level} tone="danger">
+                        {t('scheduling.grid.missingLevel', { level: issue.parameters.level })}
+                      </StatusChip>
+                    ))}
                   </span>
                 )}
               </button>
@@ -659,6 +656,9 @@ function ShiftEditor({
         })}
       </ul>
 
+      {/* Right under the people on the shift (Hoang, 2026-12-09). */}
+      {withWeekNotes.length > 0 && <WeekNotes periodId={periodId} people={withWeekNotes} />}
+
       <h3 className="mt-5 mb-2 text-[17px]">{t('draft.editor.add')}</h3>
       {full && <p className="mb-2 text-sm text-muted">{t('draft.editor.full')}</p>}
       <ul className="flex flex-col">
@@ -696,7 +696,6 @@ function ShiftEditor({
           );
         })}
       </ul>
-      {withWeekNotes.length > 0 && <WeekNotes periodId={periodId} people={withWeekNotes} />}
     </Sheet>
   );
 }

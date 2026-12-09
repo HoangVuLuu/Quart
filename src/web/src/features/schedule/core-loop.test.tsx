@@ -394,7 +394,10 @@ describe('the schedule tab', () => {
           requirements: [{ level: 3, minCount: 1 }],
           people: [{ membershipId: mine, locked: true, startsEarly: false }],
           availableIds: [mine, kevin],
-          notes: [{ membershipId: kevin, note: 'Until 21:00 only' }],
+          notes: [
+            { membershipId: kevin, note: 'Until 21:00 only' },
+            { membershipId: mine, note: 'Leaving at 20:00' },
+          ],
           managerNote: null,
           name: null,
           addedByHand: false,
@@ -471,8 +474,9 @@ describe('the schedule tab', () => {
 
     expect(await screen.findByText('No level 3')).toBeInTheDocument();
     expect(screen.getByText(en.scheduling.grid.kept)).toBeInTheDocument();
-    // FR-103a: the card says someone who can work it left a note.
-    expect(screen.getByText(en.draft.editor.hasNotes)).toBeInTheDocument();
+    // FR-103a: the card marks only people on the shift who left a note, beside their name (2026-12-09).
+    expect(screen.getByText(`Sophie L. left a note on this shift`)).toBeInTheDocument();
+    expect(screen.queryByText(`Kevin T. left a note on this shift`)).not.toBeInTheDocument();
     // 2026-11-21: Publish is at the bottom, across the whole width.
     const publish = screen.getByRole('button', { name: en.draft.publish });
     expect(publish).toHaveClass('w-full');
@@ -494,6 +498,9 @@ describe('the schedule tab', () => {
     expect(within(editor).queryByText('Exams on Thursday, evenings only')).not.toBeInTheDocument();
     const weekNotes = within(editor).getByRole('button', { name: new RegExp(en.draft.editor.weekNotes) });
     expect(weekNotes).toHaveAttribute('aria-expanded', 'false');
+    // Right under "On this shift", before the people who can be added (Hoang, 2026-12-09).
+    const addHeading = within(editor).getByRole('heading', { name: en.draft.editor.add });
+    expect(weekNotes.compareDocumentPosition(addHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(weekNotes);
     expect(await within(editor).findByText('Exams on Thursday, evenings only')).toBeInTheDocument();
     await userEvent.click(within(editor).getByRole('button', { name: 'Add Kevin T.' }));
@@ -1175,6 +1182,28 @@ describe('the manager’s note on a shift (FR-145)', () => {
     expect(screen.queryByText('Leaving at 5pm')).not.toBeInTheDocument();
     await userEvent.click(opening);
     expect(screen.queryByText('Bring the keys')).not.toBeInTheDocument();
+  });
+
+  it("shows managers a worker's own note on Whole team, beside their name (FR-103a, 2026-12-09)", async () => {
+    signedIn('owner', {
+      [`GET ${base}/periods/current`]: { live: published, next: null, upcoming: [] },
+      [`GET ${base}/periods/${periodId}/schedule`]: {
+        period: published,
+        shifts: [
+          scheduleShift('mon-open', '2099-10-05', 'opening', [{ ...kevinT, shiftNote: 'Until 15:00 only' }]),
+        ],
+      },
+    });
+    renderApp('/schedule');
+
+    await userEvent.click(await screen.findByRole('button', { name: en.schedule.team }));
+    const opening = await screen.findByRole('button', { name: /^Opening/ });
+    expect(within(opening).getByText(/left a note on this shift/)).toBeInTheDocument();
+    expect(screen.queryByText(/Until 15:00 only/)).not.toBeInTheDocument();
+    await userEvent.click(opening);
+    expect(screen.getByText(/Until 15:00 only/)).toBeInTheDocument();
+    await userEvent.click(opening);
+    expect(screen.queryByText(/Until 15:00 only/)).not.toBeInTheDocument();
   });
 
   it('marks the next shift on Home when it has a note', async () => {
