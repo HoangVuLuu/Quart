@@ -394,7 +394,10 @@ describe('the schedule tab', () => {
           requirements: [{ level: 3, minCount: 1 }],
           people: [{ membershipId: mine, locked: true, startsEarly: false }],
           availableIds: [mine, kevin],
-          notes: [{ membershipId: kevin, note: 'Until 21:00 only' }],
+          notes: [
+            { membershipId: kevin, note: 'Until 21:00 only' },
+            { membershipId: mine, note: 'Leaving at 20:00' },
+          ],
           managerNote: null,
           name: null,
           addedByHand: false,
@@ -471,8 +474,9 @@ describe('the schedule tab', () => {
 
     expect(await screen.findByText('No level 3')).toBeInTheDocument();
     expect(screen.getByText(en.scheduling.grid.kept)).toBeInTheDocument();
-    // FR-103a: the card says someone who can work it left a note.
-    expect(screen.getByText(en.draft.editor.hasNotes)).toBeInTheDocument();
+    // FR-103a: the card marks only people on the shift who left a note, beside their name (2026-12-09).
+    expect(screen.getByText(`Sophie L. left a note on this shift`)).toBeInTheDocument();
+    expect(screen.queryByText(`Kevin T. left a note on this shift`)).not.toBeInTheDocument();
     // 2026-11-21: Publish is at the bottom, across the whole width.
     const publish = screen.getByRole('button', { name: en.draft.publish });
     expect(publish).toHaveClass('w-full');
@@ -494,6 +498,9 @@ describe('the schedule tab', () => {
     expect(within(editor).queryByText('Exams on Thursday, evenings only')).not.toBeInTheDocument();
     const weekNotes = within(editor).getByRole('button', { name: new RegExp(en.draft.editor.weekNotes) });
     expect(weekNotes).toHaveAttribute('aria-expanded', 'false');
+    // Right under "On this shift", before the people who can be added (Hoang, 2026-12-09).
+    const addHeading = within(editor).getByRole('heading', { name: en.draft.editor.add });
+    expect(weekNotes.compareDocumentPosition(addHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(weekNotes);
     expect(await within(editor).findByText('Exams on Thursday, evenings only')).toBeInTheDocument();
     await userEvent.click(within(editor).getByRole('button', { name: 'Add Kevin T.' }));

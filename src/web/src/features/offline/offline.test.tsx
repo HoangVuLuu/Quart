@@ -38,7 +38,8 @@ describe('offline', () => {
     expect(await screen.findByText(en.offline.copy.replace('{{time}}', time))).toBeInTheDocument();
     await router.navigate('/schedule');
     await screen.findByRole('heading', { name: en.schedule.title });
-    expect(screen.getByText(en.offline.title)).toBeInTheDocument();
+    // The banner can come a moment after the heading (it failed once in CI): wait for it.
+    expect(await screen.findByText(en.offline.title)).toBeInTheDocument();
   });
 
   it('shows nothing while answers come live', async () => {

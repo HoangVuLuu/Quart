@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { messageKeyFor } from '../../i18n/errors';
 import { Button } from '../../ui/Button';
+import { cx } from '../../ui/cx';
 import { Icon } from '../../ui/Icon';
 import { TextArea } from '../../ui/TextField';
 import { FormError } from '../identity/FormError';
@@ -13,13 +14,21 @@ import { useDraftActions } from '../scheduling/data';
 /** FR-145, checked by the server as well. */
 const maxManagerNoteLength = 100;
 
-/** The small mark on a shift card that has a note. */
-export function NoteMark() {
+/**
+ * The small mark on a shift card that has a note. `small` fits beside a name without making its row taller;
+ * `label` says whose note it is, for screen readers.
+ */
+export function NoteMark({ small = false, label }: { small?: boolean; label?: string }) {
   const { t } = useTranslation();
   return (
-    <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-note text-on-note">
-      <Icon name="note" className="size-3.5" />
-      <span className="sr-only">{t('managerNote.has')}</span>
+    <span
+      className={cx(
+        'flex shrink-0 items-center justify-center rounded-full bg-note text-on-note',
+        small ? 'size-5' : 'size-6',
+      )}
+    >
+      <Icon name="note" className={small ? 'size-3' : 'size-3.5'} />
+      <span className="sr-only">{label ?? t('managerNote.has')}</span>
     </span>
   );
 }
