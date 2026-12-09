@@ -1184,28 +1184,6 @@ describe('the manager’s note on a shift (FR-145)', () => {
     expect(screen.queryByText('Bring the keys')).not.toBeInTheDocument();
   });
 
-  it("shows managers a worker's own note on Whole team, beside their name (FR-103a, 2026-12-09)", async () => {
-    signedIn('owner', {
-      [`GET ${base}/periods/current`]: { live: published, next: null, upcoming: [] },
-      [`GET ${base}/periods/${periodId}/schedule`]: {
-        period: published,
-        shifts: [
-          scheduleShift('mon-open', '2099-10-05', 'opening', [{ ...kevinT, shiftNote: 'Until 15:00 only' }]),
-        ],
-      },
-    });
-    renderApp('/schedule');
-
-    await userEvent.click(await screen.findByRole('button', { name: en.schedule.team }));
-    const opening = await screen.findByRole('button', { name: /^Opening/ });
-    expect(within(opening).getByText(/left a note on this shift/)).toBeInTheDocument();
-    expect(screen.queryByText(/Until 15:00 only/)).not.toBeInTheDocument();
-    await userEvent.click(opening);
-    expect(screen.getByText(/Until 15:00 only/)).toBeInTheDocument();
-    await userEvent.click(opening);
-    expect(screen.queryByText(/Until 15:00 only/)).not.toBeInTheDocument();
-  });
-
   it('marks the next shift on Home when it has a note', async () => {
     signedIn('employee', {
       [`GET ${base}/periods/current`]: { live: published, next: null, upcoming: [] },

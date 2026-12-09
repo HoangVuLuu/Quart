@@ -50,19 +50,6 @@ internal static class PublishedScheduleEndpoints
         var names = (await directory.GetMembersAsync(workplaceId, cancellationToken)).ToDictionary(x => x.MembershipId);
         var parts = DayParts.Of(shifts.Select(x => new GeneratorShift(
             DraftBuilder.Id(x.Id), DraftBuilder.Id(x.SourceBlockId), x.Date.ToDateOnly(), x.StartTime.ToTimeOnly(), x.EndTime.ToTimeOnly(), x.Headcount, [])));
-        // FR-103a: a person's own note on a shift they work, for those who may read notes only. Coworkers never
-        // see it (Hoang, 2026-12-09).
-        var shiftNotes = member.Can(Permission.ViewAvailabilityComments)
-            ? (await db.AvailabilityBlocks.AsNoTracking()
-                .Where(b => b.Note != null)
-                .Join(
-                    db.Availabilities.Where(a => a.PeriodId == period.Id && a.Status == Persistence.Availability.Sent),
-                    b => b.AvailabilityId,
-                    a => a.Id,
-                    (b, a) => new { b.ShiftId, a.MembershipId, b.Note })
-                .ToListAsync(cancellationToken))
-                .ToDictionary(x => (x.ShiftId, x.MembershipId), x => x.Note!)
-            : [];
 
         return TypedResults.Ok(new ScheduleView(
             Support.Summarize(period),
@@ -87,8 +74,7 @@ internal static class PublishedScheduleEndpoints
                         // 3.1: levels only for people who manage them.
                         member.Can(Permission.ManageLevels) ? names.GetValueOrDefault(x.MembershipId)?.Level : null,
                         x.MembershipId == member.MembershipId,
-                        x.StartsEarly,
-                        shiftNotes.GetValueOrDefault((x.ShiftId, x.MembershipId))))
+                        x.StartsEarly))
                     .OrderBy(x => x.Name, StringComparer.CurrentCultureIgnoreCase)
                     .ToList(),
                 shift.Note,
@@ -118,11 +104,7 @@ public sealed record ScheduleShift(
 
 /// <param name="Name">Null for someone who has left the workplace.</param>
 /// <param name="StartsEarly">Starts earlier than the shift: the name shows in red (Hoang, 2026-11-25).</param>
-/// <param name="ShiftNote">
-/// Their own note on this shift from their availability (FR-103a); null unless the caller may read notes
-/// (Hoang, 2026-12-09).
-/// </param>
-public sealed record SchedulePerson(Guid MembershipId, string? Name, int? Level, bool IsMe, bool StartsEarly = false, string? ShiftNote = null);
+public sealed record SchedulePerson(Guid MembershipId, string? Name, int? Level, bool IsMe, bool StartsEarly = false);
 
 /// <summary>
 /// The published schedule as the Marketplace module changes it (M7). Each change locks the shift rows it
