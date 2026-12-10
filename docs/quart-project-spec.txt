@@ -396,8 +396,9 @@ FR-071  Each shift block can have "cannot work together" pairs: employees the
         (mockup 1k5). The UI is part of the per-day rules bottom sheet.
 FR-072  Unsaved changes on the Edit Generator page trigger a confirmation popup
         (mockup 1k6) when the user navigates away.
-FR-073  The Edit Generator page has two tabs: General (period length, maximum
-        consecutive shifts, opening and closing fairness toggles) and Per Day
+FR-073  The Edit Generator page has two tabs: General (period length and
+        maximum consecutive shifts; fairness is always on, with no switch,
+        2026-12-09) and Per Day
         (the weekly shift grid with blocks, headcount, level requirements and
         conflict pairs per block) (mockups 1k3, 1k4).
 
@@ -863,7 +864,7 @@ any one change the generator makes (2026-11-26):
   3. BR-015  avoid doubles
   4. BR-012  people below their desired hours before people who reached them
   5. BR-012  an equal number of shifts
-  6. BR-013, BR-014  opening and closing fairness, if enabled
+  6. BR-013, BR-014  opening and closing fairness
   7. BR-012  hours close to desired (a tie-breaker only)
 Fairness sits above hours on purpose: an opening is 6 h and a closing 7 h, so
 trading one for the other moves hours slightly, and that must not block a
@@ -882,8 +883,8 @@ BR-012  Share shifts out as equally as possible, counted in shifts, not hours,
         desired hours only break ties. The desired hours stay a goal: only the
         admin's maximum is a limit. (Hoang, 2026-11-26; replaces "as close as
         possible to desired hours" and the 2026-11-25 squared shortfall.)
-BR-013  Spread opening shifts fairly, if enabled.
-BR-014  Spread closing shifts fairly, if enabled.
+BR-013  Spread opening shifts fairly. Always on (2026-12-09).
+BR-014  Spread closing shifts fairly. Always on (2026-12-09).
 BR-015  Avoid giving one person both shifts in the same day. Permitted only as
         a last resort when no other assignment can fill the slot. Someone who
         reached their hours but is free that day goes before someone below
@@ -891,7 +892,8 @@ BR-015  Avoid giving one person both shifts in the same day. Permitted only as
         double by hand; it is flagged, not blocked.
 
 7.5 Fairness definition
-BR-020  Opening and closing fairness are two independent on/off settings.
+BR-020  Opening and closing fairness are always on, with no setting
+        (2026-12-09; before, two independent on/off settings).
 BR-021  Fairness is proportional, not equal: someone working 30 hours should
         take more closings than someone working 10.
 BR-022  Fairness is measured against what each person is actually available for.
@@ -913,8 +915,11 @@ BR-032  Desired hours is one weekly target per person per period, given in the
         applies to every week of the period. Any number is accepted; if it is
         above the admin-set maximum, the generator quietly uses the maximum.
         Admins see it but cannot change it. There is no minimum.
-BR-033  Under/over hours is reported when the total deviates from the target by
-        more than 2 hours over the period.
+BR-033  Under/over desired hours is not an issue on Building or Editing
+        Schedule: desired hours are a goal, not a limit (2026-12-09). The
+        generator lab still lists it when the total deviates from the target
+        by more than 2 hours over the period. Going over the admin-set maximum
+        (BR-032) is still an issue.
 BR-034  Opening and closing are identified automatically as the first and last
         shift block of each day. An admin can override the classification.
         A shift may also have a custom name, such as "Rush" (up to 24
@@ -2300,6 +2305,12 @@ Q-14  Does the derived dark palette (19.3) hold up on a real phone, and does
             shows no shift notes, not even to managers (only the manager's
             own notes, FR-145). Week notes never show a mark on a card.
             (FR-103a)
+2026-12-09  Hoang: under or over desired hours no longer shows in Issues on
+            Building or Editing Schedule; over the maximum still does.
+            Opening and closing fairness are always on: the switches and the
+            Fairness card leave Edit Generator, and a workplace or period saved
+            with one off is treated as on.  (BR-013, BR-014, BR-020, BR-033,
+            FR-073)
 --------------------------------------------------------------------------------
 18. PROTOTYPE NOTES
 --------------------------------------------------------------------------------

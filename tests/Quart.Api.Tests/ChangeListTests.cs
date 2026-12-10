@@ -43,10 +43,11 @@ public sealed class ChangeListTests(PostgresFixture postgres)
         Assert.Equal(26m, teamView["people"]!.AsArray().Single(x => x!["membershipId"]!.GetValue<string>() == lea.MembershipId.ToString())!["desiredWeeklyHours"]!.GetValue<decimal>());
         Assert.Equal(30m, teamView["people"]!.AsArray().Single(x => x!["membershipId"]!.GetValue<string>() == marc.MembershipId.ToString())!["desiredWeeklyHours"]!.GetValue<decimal>());
         Assert.Equal(12m, Person(draft, marc)["desiredWeeklyHours"]!.GetValue<decimal>());
-        // Someone who has not sent has no target, so no under-hours issue either.
         Assert.Null(Person(draft, team.Staff[5])["desiredWeeklyHours"]);
-        Assert.DoesNotContain(draft["issues"]!.AsArray(), x => x!["code"]!.GetValue<string>() == "issue.under_hours"
-            && x["memberIds"]!.AsArray().Any(m => m!.GetValue<string>() == team.Staff[5].MembershipId.ToString()));
+        // BR-033: desired hours are a goal, so being under or over them is never an issue here, even for Lea, who
+        // wants 26 h and has no shift yet (Hoang, 2026-12-09).
+        Assert.DoesNotContain(draft["issues"]!.AsArray(),
+            x => x!["code"]!.GetValue<string>() is "issue.under_hours" or "issue.over_hours");
     }
 
     [Fact]

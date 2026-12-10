@@ -5197,8 +5197,6 @@
         "required": [
           "periodWeeks",
           "maxConsecutiveShifts",
-          "openingFairness",
-          "closingFairness",
           "blocks"
         ],
         "type": "object",
@@ -5213,12 +5211,6 @@
               "integer"
             ],
             "format": "int32"
-          },
-          "openingFairness": {
-            "type": "boolean"
-          },
-          "closingFairness": {
-            "type": "boolean"
           },
           "blocks": {
             "type": [

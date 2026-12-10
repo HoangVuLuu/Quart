@@ -1583,8 +1583,6 @@ export interface components {
       periodWeeks: number;
       /** Format: int32 */
       maxConsecutiveShifts: null | number;
-      openingFairness: boolean;
-      closingFairness: boolean;
       blocks: null | components['schemas']['BlockSetup'][];
     };
     GeneratorShift: {

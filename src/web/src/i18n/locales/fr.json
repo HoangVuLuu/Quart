@@ -1033,12 +1033,6 @@
       "text": "Nombre maximal de quarts de suite pour une personne. Deux quarts le même jour comptent pour deux.",
       "noLimit": "Sans limite"
     },
-    "fairness": {
-      "title": "Équité",
-      "opening": "Répartir les ouvertures",
-      "closing": "Répartir les fermetures",
-      "text": "Selon les heures et les disponibilités de chacun."
-    },
     "blocks": {
       "text": "Chaque quart se répète les jours choisis. Touche-en un pour changer ses règles.",
       "none": "Aucun quart. Ajoute le premier.",
@@ -1052,7 +1046,7 @@
       "add": "Ajouter un quart"
     },
     "save": "Enregistrer",
-    "saveHint": "Les règles (équité, quarts de suite, personnes à ne pas mettre ensemble) s’appliquent à toute période pas encore publiée. Les changements de quarts (heures, jours, nombre de personnes) s’appliquent à la prochaine période ouverte.",
+    "saveHint": "Les règles (quarts de suite, personnes à ne pas mettre ensemble) s’appliquent à toute période pas encore publiée. Les changements de quarts (heures, jours, nombre de personnes) s’appliquent à la prochaine période ouverte.",
     "leave": {
       "title": "Veux-tu vraiment revenir en arrière?",
       "text": "Tes changements ne seront pas enregistrés.",

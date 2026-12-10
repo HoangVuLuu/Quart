@@ -14,7 +14,6 @@ import { Dialog } from '../../ui/Dialog';
 import { Sheet } from '../../ui/Sheet';
 import { CardSkeleton, Loading, Skeleton } from '../../ui/Skeleton';
 import { Stepper } from '../../ui/Stepper';
-import { Switch } from '../../ui/Switch';
 import { TextField } from '../../ui/TextField';
 import { LevelRuleField, PairsField } from '../day-editor/ShiftRuleFields';
 import { useToast } from '../../ui/toast-context';
@@ -178,21 +177,6 @@ function GeneratorForm({ initial }: { initial: Setup }) {
                   </Choice>
                 ))}
               </div>
-            </Card>
-            <Card className="flex flex-col gap-2">
-              <h2 className="text-[17px]">{t('generator.fairness.title')}</h2>
-              <Switch
-                label={t('generator.fairness.opening')}
-                description={t('generator.fairness.text')}
-                checked={draft.openingFairness}
-                onCheckedChange={(openingFairness) => setDraft({ ...draft, openingFairness })}
-              />
-              <Switch
-                label={t('generator.fairness.closing')}
-                description={t('generator.fairness.text')}
-                checked={draft.closingFairness}
-                onCheckedChange={(closingFairness) => setDraft({ ...draft, closingFairness })}
-              />
             </Card>
           </>
         ) : (
