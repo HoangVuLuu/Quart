@@ -70,7 +70,8 @@ internal sealed class DraftBuilder(SchedulingDb db, IWorkplaceDirectory director
             data.Conflicts
                 .Where(x => memberIds.Contains(x.MembershipA) && memberIds.Contains(x.MembershipB))
                 .Select(x => new ConflictPair(Id(x.BlockId), Id(x.MembershipA), Id(x.MembershipB))).ToList(),
-            new GeneratorRules(rules.MaxConsecutiveShifts, rules.OpeningFairness, rules.ClosingFairness),
+            // BR-013, BR-020: always shared fairly, even for a period opened while a switch was off (Hoang, 2026-12-09).
+            new GeneratorRules(rules.MaxConsecutiveShifts, OpeningFairness: true, ClosingFairness: true),
             seed);
     }
 
@@ -130,13 +131,11 @@ internal sealed class DraftBuilder(SchedulingDb db, IWorkplaceDirectory director
             .Select(x => new Generator.Assignment(Id(x.ShiftId), Id(x.MembershipId)))
             .ToList();
         var evaluation = Evaluator.Evaluate(input, graded);
-        // Without a number for the period there is nothing to be under or over (BR-032, BR-033).
-        var noTarget = data.Members.Where(x => DesiredOf(data, x) is null).Select(x => Id(x.MembershipId)).ToHashSet();
+        // BR-033: desired hours are a goal, not a limit, so being under or over them is not an issue on Building or
+        // Editing Schedule (Hoang, 2026-12-09). Over the manager's maximum still is (BR-032).
         return evaluation with
         {
-            Issues = evaluation.Issues
-                .Where(x => !(x.Code is IssueCodes.UnderHours or IssueCodes.OverHours && x.MemberIds.All(noTarget.Contains)))
-                .ToList(),
+            Issues = evaluation.Issues.Where(x => x.Code is not (IssueCodes.UnderHours or IssueCodes.OverHours)).ToList(),
         };
     }
 

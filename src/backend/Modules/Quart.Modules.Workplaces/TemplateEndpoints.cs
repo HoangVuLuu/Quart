@@ -57,8 +57,6 @@ internal static class TemplateEndpoints
         return TypedResults.Ok(new GeneratorSetup(
             settings.PeriodWeeks,
             settings.LimitConsecutiveShifts ? settings.MaxConsecutiveShifts : null,
-            settings.OpeningFairness,
-            settings.ClosingFairness,
             blocks.Select(block => new BlockSetup(
                 block.Id,
                 block.Days.Order().ToList(),
@@ -93,8 +91,9 @@ internal static class TemplateEndpoints
         settings.PeriodWeeks = request.PeriodWeeks;
         settings.LimitConsecutiveShifts = request.MaxConsecutiveShifts is not null;
         settings.MaxConsecutiveShifts = request.MaxConsecutiveShifts ?? settings.MaxConsecutiveShifts;
-        settings.OpeningFairness = request.OpeningFairness;
-        settings.ClosingFairness = request.ClosingFairness;
+        // BR-013, BR-020: openings and closings are always shared fairly, with no switch (Hoang, 2026-12-09).
+        settings.OpeningFairness = true;
+        settings.ClosingFairness = true;
         workplace.Settings = WorkplaceReader.WriteSettings(settings);
 
         var existing = await db.ShiftBlocks
@@ -254,8 +253,6 @@ internal static class TemplateEndpoints
 public sealed record GeneratorSetup(
     int PeriodWeeks,
     int? MaxConsecutiveShifts,
-    bool OpeningFairness,
-    bool ClosingFairness,
     IReadOnlyList<BlockSetup>? Blocks);
 
 /// <param name="Id">Null for a new block.</param>

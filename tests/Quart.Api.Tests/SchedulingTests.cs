@@ -66,7 +66,9 @@ public sealed class SchedulingTests(PostgresFixture postgres)
         var saved = await team.Owner.GetAsync(url);
         Assert.Equal(3, saved["periodWeeks"]!.GetValue<int>());
         Assert.Null(saved["maxConsecutiveShifts"]);
-        Assert.False(saved["openingFairness"]!.GetValue<bool>());
+        // BR-020: fairness is always on, so there is no switch to save or read back (Hoang, 2026-12-09).
+        Assert.Null(saved["openingFairness"]);
+        Assert.Null(saved["closingFairness"]);
         Assert.Equal(2, saved["blocks"]!.AsArray().Count);
         Assert.Single(saved["blocks"]![0]!["conflicts"]!.AsArray());
     }

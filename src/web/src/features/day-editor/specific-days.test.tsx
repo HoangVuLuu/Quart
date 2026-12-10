@@ -22,8 +22,6 @@ const block = (id: string, start: string, end: string): Schemas['BlockSetup'] =>
 const setup: Schemas['GeneratorSetup'] = {
   periodWeeks: 2,
   maxConsecutiveShifts: 3,
-  openingFairness: true,
-  closingFairness: true,
   blocks: [block('open', '10:00', '16:00'), block('close', '16:00', '22:00')],
 };
 const bodyOf = (calls: ApiCall[], method: string, path: string) =>

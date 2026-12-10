@@ -10,8 +10,6 @@ import { base, renderApp, signedIn, status } from '../../test/app';
 const setup: Schemas['GeneratorSetup'] = {
   periodWeeks: 1,
   maxConsecutiveShifts: 3,
-  openingFairness: true,
-  closingFairness: true,
   blocks: [
     {
       id: 'block-open',
@@ -49,5 +47,14 @@ describe('shift names (M3-04)', () => {
     await waitFor(() => expect(calls.some((call) => call.method === 'PUT')).toBe(true));
     const body = calls.find((call) => call.method === 'PUT')?.body as Schemas['GeneratorSetup'];
     expect(body.blocks?.[0]?.name).toBe('Rush');
+  });
+
+  it('has no fairness switches: openings and closings are always shared fairly (BR-020, 2026-12-09)', async () => {
+    signedIn('owner', { [`GET ${base}/generator`]: setup });
+    renderApp('/generator');
+
+    expect(await screen.findByRole('radiogroup', { name: en.generator.row.title })).toBeInTheDocument();
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument();
+    expect(screen.queryByText('Fairness')).not.toBeInTheDocument();
   });
 });

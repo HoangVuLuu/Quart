@@ -145,8 +145,9 @@ internal sealed class WorkplaceReader(WorkplacesDb db, IUserDirectory users, ICl
             new WorkplaceRules(
                 settings.PeriodWeeks,
                 settings.LimitConsecutiveShifts ? settings.MaxConsecutiveShifts : null,
-                settings.OpeningFairness,
-                settings.ClosingFairness,
+                // BR-013, BR-020: always on, even for a workplace saved with a switch off (Hoang, 2026-12-09).
+                OpeningFairness: true,
+                ClosingFairness: true,
                 settings.ClaimsNeedApproval,
                 settings.TradesNeedApproval,
                 settings.PublishChecks),

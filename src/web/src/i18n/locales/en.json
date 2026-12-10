@@ -1033,12 +1033,6 @@
       "text": "Most shifts one person can work back to back. Two shifts in one day count as two.",
       "noLimit": "No limit"
     },
-    "fairness": {
-      "title": "Fairness",
-      "opening": "Share openings fairly",
-      "closing": "Share closings fairly",
-      "text": "In proportion to each person’s hours and availability."
-    },
     "blocks": {
       "text": "Each shift repeats on the days you choose. Tap one to change its rules.",
       "none": "No shifts yet. Add the first one.",
@@ -1052,7 +1046,7 @@
       "add": "Add a shift"
     },
     "save": "Save changes",
-    "saveHint": "Rules (fairness, shifts in a row, who cannot work together) apply to any period not yet published. Shift changes (times, days, people needed) apply from the next period you open.",
+    "saveHint": "Rules (shifts in a row, who cannot work together) apply to any period not yet published. Shift changes (times, days, people needed) apply from the next period you open.",
     "leave": {
       "title": "Are you sure you want to go back?",
       "text": "Your changes will not be saved.",
